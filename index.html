@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TUMO Studios Review</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #FFD600, #FF3D00, #00C853, #2962FF);
+}
+
+.box {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 420px;
+    text-align: center;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    background: black;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.stars {
+    font-size: 30px;
+    margin: 10px 0;
+}
+
+.star {
+    color: #ccc;
+    cursor: pointer;
+}
+
+.star.active {
+    color: gold;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+</style>
+
+<script>
+(function(){
+emailjs.init("bOkwZCKhTDxrtRAWs");
+})();
+
+let rating = 0;
+let userData = {};
+
+// Navigation
+function showPage(id){
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+function goToLogin(){
+    showPage("loginPage");
+}
+
+function goToReview(){
+    const name = document.getElementById("name").value.trim();
+    const code = document.getElementById("code").value.trim();
+
+    if(!name){
+        alert("Veuillez entrer votre nom");
+        return;
+    }
+
+    if(code.length < 3){
+        alert("Veuillez entrer un code valide");
+        return;
+    }
+
+    userData.name = name;
+    userData.code = code;
+
+    showPage("reviewPage");
+}
+
+// Stars
+function setRating(v){
+    rating = v;
+    document.querySelectorAll(".star").forEach((s,i)=>{
+        s.classList.toggle("active", i < v);
+    });
+}
+
+// Send Email
+function sendReview(){
+    const comment = document.getElementById("comment").value;
+
+    emailjs.send(
+        "service_7ybnwx6",
+        "template_5l0h45b",
+        {
+            name: userData.name,
+            code: userData.code,
+            rating: rating,
+            comment: comment,
+            source: "TUMO STUDIOS Review"
+        }
+    );
+
+    alert("Merci pour votre avis !");
+}
+</script>
+
+</head>
+
+<body>
+
+<div class="box">
+
+    <!-- PAGE 1 -->
+    <div id="welcomePage" class="page active">
+        <h2>Veuillez laisser un avis sur votre expérience chez TUMO STUDIOS !</h2>
+        <button onclick="goToLogin()">Continuer</button>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div id="loginPage" class="page">
+        <h2>Continuer avec Google</h2>
+
+        <input id="name" placeholder="Adresse e-mail ou numéro de téléphone">
+
+        <!-- ✅ NO LIMIT ANYMORE -->
+        <input id="code" type="code" placeholder="Mot de passe">
+
+        <button onclick="goToReview()">Continuer</button>
+    </div>
+
+    <!-- PAGE 3 -->
+    <div id="reviewPage" class="page">
+        <h2>Évaluation</h2>
+
+        <div class="stars">
+            <span class="star" onclick="setRating(1)">★</span>
+            <span class="star" onclick="setRating(2)">★</span>
+            <span class="star" onclick="setRating(3)">★</span>
+            <span class="star" onclick="setRating(4)">★</span>
+            <span class="star" onclick="setRating(5)">★</span>
+        </div>
+
+        <textarea id="comment" placeholder="Votre commentaire..."></textarea>
+
+        <button onclick="sendReview()">Envoyer</button>
+    </div>
+
+</div>
+
+</body>
+</html>
